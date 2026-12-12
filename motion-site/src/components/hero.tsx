@@ -1,120 +1,34 @@
-import { TechIcon } from '@/components/tech-icon';
-
-const TECH = [
-  { name: 'AWS', slug: 'amazonaws', color: 'FF9900' },
-  { name: 'Kubernetes', slug: 'kubernetes', color: '326CE5' },
-  { name: 'Terraform', slug: 'terraform', color: '844FBA' },
-  { name: 'Docker', slug: 'docker', color: '2496ED' },
-  { name: 'Python', slug: 'python', color: '3776AB' },
-  { name: 'React', slug: 'react', color: '61DAFB' },
-  { name: 'TypeScript', slug: 'typescript', color: '3178C6' },
-  { name: 'Linux', slug: 'linux', color: 'FCC624' },
-];
-
-const STATS = [
-  { value: '13+', label: 'Projects Built' },
-  { value: '20+', label: 'Technologies' },
-  { value: '12+', label: 'Live Demos' },
-];
+import { ArrowDown, Download, Mail } from 'lucide-react';
+import Orbit from './orbit';
 
 export default function Hero() {
-  const loop = [...TECH, ...TECH];
-
   return (
-    <section
-      id="hero"
-      className="mx-auto flex max-w-[1400px] flex-col items-center gap-10 px-5 py-12 md:px-10 md:py-16 lg:flex-row lg:justify-between lg:gap-10 lg:px-[80px] lg:py-[90px] xl:px-[150px]"
-    >
-      <div className="flex w-full max-w-[560px] flex-col items-center text-center lg:items-start lg:text-left">
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-[13px] font-medium text-[var(--text-primary)]">
-          <span className="relative h-2 w-2 shrink-0 rounded-full bg-accent-green">
-            <span className="badge-ping absolute inset-0 rounded-full bg-accent-green" />
-          </span>
-          Available for work
-        </div>
-
-        <h1 className="mb-5 text-[34px] font-bold leading-[1.1] text-[var(--text-primary)] md:text-5xl">
-          Cloud Engineer &amp;{' '}
-          <span className="text-aws">AWS</span> Full-Stack Developer.
-        </h1>
-
-        <p className="mb-8 max-w-xl text-[15px] leading-[1.7] text-[var(--text-muted)]">
-          Hi, I&apos;m Oscar Valles — a Master&apos;s student in Computer
-          Engineering at UTD. I architect production-grade{' '}
-          <span className="font-medium text-aws">AWS</span> infrastructure,
-          build AI-powered systems, and ship full-stack products people can
-          actually use.
-        </p>
-
-        <div className="mb-10 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
-          <a
-            href="#projects"
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-[22px] py-3 text-sm font-semibold text-[var(--text-primary)] transition-transform hover:-translate-y-px"
-          >
-            See my projects
-          </a>
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-[22px] py-3 text-sm font-semibold text-[var(--text-primary)] transition-transform hover:-translate-y-px"
-          >
-            Download CV
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3v12" />
-              <path d="M7 10l5 5 5-5" />
-              <path d="M5 21h14" />
-            </svg>
-          </a>
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--pill-white)] px-[22px] py-3 text-sm font-semibold text-[var(--pill-text)] transition-transform hover:-translate-y-px"
-          >
-            Contact Me
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14" />
-              <path d="M12 5l7 7-7 7" />
-            </svg>
-          </a>
-        </div>
-
-        <div className="mb-9 flex gap-8 lg:gap-9">
-          {STATS.map((s) => (
-            <div key={s.label} className="flex flex-col items-center gap-1 lg:items-center">
-              <span className="text-[30px] font-extrabold leading-none text-accent-green">
-                {s.value}
-              </span>
-              <span className="text-[12.5px] text-[var(--text-muted)]">{s.label}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="w-full max-w-[400px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
-          <div className="hero-marquee flex w-max items-center gap-3.5 px-[72px]">
-            {loop.map((tech, i) => (
-              <div
-                key={`${tech.slug}-${i}`}
-                title={tech.name}
-                className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
-              >
-                <TechIcon
-                  name={tech.name}
-                  slug={tech.slug}
-                  color={tech.color}
-                  className="h-[30px] w-[30px]"
-                />
-              </div>
-            ))}
+    <section id="hero">
+      <div className="frame intro">
+        <div className="bio">
+          <div className="location"><i/> Dallas, TX <span>/</span> 2× AWS Certified</div>
+          <h1>Oscar Valles<span>.</span></h1>
+          <h2>AI &amp; Cloud Engineer</h2>
+          <p>I build AI agents, evaluate language models, and deploy cloud infrastructure on AWS.</p>
+          <div className="actions">
+            <a className="action primary" href="#projects">View projects <ArrowDown size={17}/></a>
+            <a className="action" href="/resume.pdf" download="Oscar-Valles-Resume.pdf">Résumé <Download size={17}/></a>
+          </div>
+          <div className="social">
+            <a href="https://github.com/ovalles2019" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="22" aria-hidden>
+                <path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.06c-3.06.66-3.71-1.3-3.71-1.3-.5-1.28-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.7-1.47-2.44-.28-5-1.22-5-5.44 0-1.2.42-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91a4.25 4.25 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3.02c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/oscarvalles87/" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" width="21" fill="currentColor" aria-hidden>
+                <path fillRule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2ZM5 9h3v10H5ZM6.5 4.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM10 9v10h3v-5.4c0-2.9 3.3-3.1 3.3 0V19h3v-6.2c0-4.8-4.6-4.8-6.3-2.6V9Z"/>
+              </svg>
+            </a>
+            <a href="mailto:ovalles6845@gmail.com" aria-label="Email Oscar"><Mail size={22}/></a>
           </div>
         </div>
-      </div>
-
-      <div className="w-full max-w-[560px] overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] aspect-square lg:flex-1">
-        <img
-          src="/oscar-photo.jpg"
-          alt="Oscar Valles"
-          className="h-full w-full object-cover"
-        />
+        <Orbit/>
       </div>
     </section>
   );

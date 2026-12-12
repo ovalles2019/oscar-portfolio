@@ -4,9 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useSyncExternalStore,
   useMemo,
-  useState,
   type ReactNode,
 } from 'react';
 
@@ -23,26 +22,23 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
   root.classList.toggle('dark', theme === 'dark');
-  localStorage.setItem('theme', theme);
+  try { localStorage.setItem('theme', theme); } catch { /* Storage may be disabled. */ }
 }
 
+function subscribe(update: () => void) {
+  window.addEventListener('themechange', update);
+  return () => window.removeEventListener('themechange', update);
+}
+
+const readTheme = (): Theme => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+const serverTheme = (): Theme => 'dark';
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark');
-
-  useEffect(() => {
-    const stored = localStorage.getItem('theme');
-    const next: Theme = stored === 'light' ? 'light' : 'dark';
-    setTheme(next);
-    applyTheme(next);
-  }, []);
-
+  const theme = useSyncExternalStore(subscribe, readTheme, serverTheme);
   const toggle = useCallback(() => {
-    setTheme((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      return next;
-    });
-  }, []);
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+    window.dispatchEvent(new Event('themechange'));
+  }, [theme]);
 
   const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);
 

@@ -12,7 +12,7 @@ export default function SiteChat() {
     {
       role: 'assistant',
       content:
-        "Hi — I'm Oscar's site assistant. Ask about cloud engineering, projects, or how to reach him.",
+        "Hi — I'm Oscar's site assistant. Ask about AI, cloud engineering, projects, or how to reach him.",
     },
   ]);
   const [pending, setPending] = useState(false);
@@ -146,7 +146,7 @@ export default function SiteChat() {
       <button
         type='button'
         onClick={() => setOpen((o) => !o)}
-        className='flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pill-white)] text-[var(--pill-text)] transition-transform hover:-translate-y-px'
+        className='flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pill-white)] text-[var(--pill-text)] transition-transform hover:-translate-y-px'
         aria-expanded={open}
         aria-label={open ? 'Close chat' : 'Open chat'}
       >

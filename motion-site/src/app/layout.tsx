@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
 import SiteChat from "@/components/site-chat";
 import Navbar from "@/components/navbar";
 import BackToTop from "@/components/back-to-top";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
 export const metadata: Metadata = {
-  title: "Oscar Valles — Cloud Engineer & Full-Stack Developer",
+  title: "Oscar Valles — AI & Cloud Engineer",
   description:
     "Portfolio of Oscar Valles. Building production-grade cloud systems, AI infrastructure, and scalable applications.",
 };
@@ -26,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>

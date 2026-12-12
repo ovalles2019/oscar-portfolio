@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 type TechIconProps = {
   name: string;
   slug: string;
@@ -19,7 +21,7 @@ export function TechIcon({ name, slug, color, className }: TechIconProps) {
   }
 
   return (
-    <img
+    <Image width={48} height={48} unoptimized
         src={`https://cdn.simpleicons.org/${slug}/${color}`}
         alt={name}
       className={className}

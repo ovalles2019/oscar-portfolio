@@ -1,7 +1,9 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { useState } from 'react';
+import Image from 'next/image';
+import { motion, MotionConfig } from 'framer-motion';
+import { ArrowUpRight, Mail, Plus, Minus } from 'lucide-react';
 import projectData from '@/data/projects.json';
 import digestLatest from '@/data/digest-latest.json';
 import WeeklyDigest from '@/components/weekly-digest';
@@ -19,39 +21,20 @@ const fadeUp = {
 };
 
 export default function Home() {
+  const [expanded, setExpanded] = useState(false);
   return (
+    <MotionConfig reducedMotion="user">
     <main>
       <Hero />
-      <Skills />
-
-      <section
-        id="projects"
-        className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 lg:px-[80px] lg:py-[100px] xl:px-[150px]"
-      >
-        <motion.h2
-          className="mb-3 text-4xl font-extrabold text-[var(--text-primary)] md:text-[44px]"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          custom={0}
-        >
-          My Projects
-        </motion.h2>
-        <motion.p
-          className="mb-10 max-w-2xl text-[15px] leading-[1.75] text-[var(--text-muted)]"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          custom={1}
-        >
-          A selection of projects I&apos;ve built, spanning cloud
-          infrastructure, AI systems, and full-stack applications.
-        </motion.p>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          {projects.map((p, i) => (
+      <section id="projects" className="frame">
+        <div className="project-heading">
+          <h2>{expanded ? 'All' : 'Selected'} projects<span>.</span></h2>
+          <button aria-expanded={expanded} aria-controls="work" onClick={() => setExpanded(!expanded)}>
+            {expanded ? <>Show less <Minus size={16}/></> : <>View all {projects.length} <Plus size={16}/></>}
+          </button>
+        </div>
+        <div id="work" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {(expanded ? projects : projects.slice(0, 3)).map((p, i) => (
             <motion.article
               key={p.title}
               className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-colors hover:border-[var(--border-hover)]"
@@ -59,12 +42,12 @@ export default function Home() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              custom={i + 2}
+              custom={i % 3}
             >
-              <div className="relative h-48 overflow-hidden">
-                <img
+              <div className="relative aspect-video overflow-hidden">
+                <Image fill unoptimized
                   src={p.image}
-                  alt={p.title}
+                  alt=""
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <span className="absolute top-3 left-3 rounded-md border border-[var(--border-subtle)] bg-black/60 px-3 py-1 text-[10px] font-bold tracking-wider text-white">
@@ -75,7 +58,7 @@ export default function Home() {
                 <h3 className="mb-2 text-lg font-bold text-[var(--text-primary)]">
                   {p.title}
                 </h3>
-                <p className="mb-4 line-clamp-2 text-sm text-[var(--text-muted)]">
+                <p className="mb-4 leading-relaxed text-sm text-[var(--text-muted)]">
                   {p.desc}
                 </p>
                 <div className="mb-4 flex flex-wrap gap-1.5">
@@ -92,7 +75,7 @@ export default function Home() {
                   {p.demo ? (
                     <a
                       href={p.demo}
-                      target="_blank"
+                      target={p.demo.startsWith('/') ? undefined : '_blank'}
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-green hover:opacity-80"
                     >
@@ -114,6 +97,7 @@ export default function Home() {
         </div>
       </section>
 
+      <Skills />
       <WeeklyDigest digest={digestLatest as DigestLatest} />
 
       <section
@@ -128,6 +112,7 @@ export default function Home() {
           viewport={{ once: true }}
           custom={0}
         >
+          <Image src="/oscar-photo.jpg" alt="Oscar Valles" width={80} height={80} className="mb-6 size-20 rounded-full object-cover" />
           <span className="mb-4 inline-block rounded-full border border-[var(--border-subtle)] bg-[var(--bg)] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--text-primary)]">
             Get In Touch
           </span>
@@ -135,8 +120,7 @@ export default function Home() {
             Let&apos;s Work Together
           </h2>
           <p className="mb-8 max-w-xl text-[15px] leading-relaxed text-[var(--text-muted)]">
-            Open to full-time roles, contract work, and collaborations in cloud
-            engineering and product development.
+            Have a project in mind or a question about my work? Get in touch.
           </p>
           <div className="flex flex-wrap gap-3.5">
             <a
@@ -169,6 +153,7 @@ export default function Home() {
         </p>
       </section>
     </main>
+    </MotionConfig>
   );
 }
 
