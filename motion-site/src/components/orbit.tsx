@@ -16,10 +16,10 @@ function draw(ctx: CanvasRenderingContext2D, time: number, tilt: number, light: 
   ctx.scale(size / 640, size / 640);
   ctx.rotate(-0.46);
   const color = ctx.createLinearGradient(-235, -80, 235, 80);
-  color.addColorStop(0, light ? '#3137da' : '#518eff');
-  color.addColorStop(.37, light ? '#612be1' : '#8562ff');
-  color.addColorStop(.7, light ? '#9335ed' : '#b470ff');
-  color.addColorStop(1, light ? '#4c41a8' : '#717fff');
+  color.addColorStop(0, light ? '#0049c2' : '#246cff');
+  color.addColorStop(.37, light ? '#0072e4' : '#158aff');
+  color.addColorStop(.7, light ? '#008ed4' : '#36cdff');
+  color.addColorStop(1, light ? '#0346ba' : '#327bff');
   ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
   ctx.strokeStyle = color;
   ctx.lineWidth = .85;
@@ -40,7 +40,7 @@ function draw(ctx: CanvasRenderingContext2D, time: number, tilt: number, light: 
       const y = r * sin(u) * cos(pitch) + z * sin(pitch);
       ctx.lineTo(x, y);
       if ((i * 7 + j) % 19 === 0) {
-        ctx.fillStyle = light ? '#5422bb' : '#c9c7ff';
+        ctx.fillStyle = light ? '#0068cf' : '#bdeeff';
         const dot = 1.3 + sin(v * 9 + u * 13 + time);
         ctx.fillRect(x, y, dot, dot);
       }
