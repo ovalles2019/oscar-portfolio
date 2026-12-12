@@ -15,7 +15,7 @@ export default function Experience() {
           <span className="eyeline">Experience</span>
           <h2 id="experience-title">AI Engineer at Kyndryl<span>.</span></h2>
           <div className="role">
-            <Image src="/oscar-kyndryl.webp" alt="Oscar Valles" width={76} height={76} className="size-16 rounded-full object-cover"/>
+            <Image src="/oscar-kyndryl.webp" alt="Oscar Valles" width={128} height={128} className="size-32 shrink-0 rounded-full object-cover"/>
             <div>Forward deployment focus<small>Dallas, Texas</small></div>
           </div>
           <p>I work with account teams to identify where AI could help customers. At Kyndryl’s kickoff, I introduced my role and explained how teams can bring me into customer conversations.</p>
