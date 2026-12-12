@@ -8,8 +8,8 @@ export default function Hero() {
         <div className="bio">
           <div className="location"><i/> Dallas, TX <span>/</span> 2× AWS Certified</div>
           <h1>Oscar Valles<span>.</span></h1>
-          <h2>Forward Deployment Engineer</h2>
-          <p>I’m an AI Engineer at Kyndryl focused on forward deployment (FDE). I work with teams to turn customer workflows into AI tools they can test and deploy.</p>
+          <h2>AI Engineer</h2>
+          <p>At Kyndryl, I work with teams to turn customer workflows into AI tools they can test and deploy. I’m working toward a Forward Deployment Engineer (FDE) role.</p>
           <div className="actions">
             <a className="action primary" href="#projects">Explore projects <ArrowDown size={17}/></a>
             <a className="action" href="/resume.pdf" download="Oscar-Valles-Resume.pdf">Résumé <Download size={17}/></a>

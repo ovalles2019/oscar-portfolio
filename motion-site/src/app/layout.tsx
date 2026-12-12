@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Oscar Valles — Forward Deployment Engineer (FDE) | AI & Cloud",
+  title: "Oscar Valles — AI Engineer at Kyndryl",
   description:
     "Oscar Valles is an AI Engineer at Kyndryl focused on forward deployment. Explore his architecture decisions, AI evaluation tools, and cloud projects.",
 };
