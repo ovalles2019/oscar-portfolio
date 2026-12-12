@@ -13,7 +13,7 @@ export default function Experience() {
       <div className="frame field">
         <div>
           <span className="eyeline">Experience</span>
-          <h2 id="experience-title">AI Engineer at Kyndryl<span>.</span></h2>
+          <h2 id="experience-title">AI Engineer at <strong className="font-semibold text-[#c21e28] dark:text-[#ff5252]">Kyndryl</strong><span>.</span></h2>
           <div className="role">
             <Image src="/oscar-kyndryl.webp" alt="Oscar Valles" width={128} height={128} className="size-32 shrink-0 rounded-full object-cover"/>
             <div>Forward deployment focus<small>Dallas, Texas</small></div>
