@@ -7,9 +7,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Oscar Valles — AI & Cloud Engineer",
+  title: "Oscar Valles — Forward Deployment Engineer (FDE) | AI & Cloud",
   description:
-    "Portfolio of Oscar Valles. Building production-grade cloud systems, AI infrastructure, and scalable applications.",
+    "Oscar Valles is an AI Engineer at Kyndryl focused on forward deployment. Explore his architecture decisions, AI evaluation tools, and cloud projects.",
 };
 
 const themeBoot = `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.remove('dark');}else{document.documentElement.setAttribute('data-theme','dark');document.documentElement.classList.add('dark');}}catch(e){}})();`;

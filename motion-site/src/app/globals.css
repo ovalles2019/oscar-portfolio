@@ -251,12 +251,14 @@ button { cursor:pointer; }
   .tools { gap:10px; }
   .bio p { font-size:16px; }
 }
-@media(max-width:740px) {
+@media(max-width:980px) {
   .menu { display:block; }
   .bar { height:68px; }
   .bar > a svg { width:46px; }
   .bar nav { display:none; }
   .bar nav[data-open=true] { display:flex; top:100%; width:100%; flex-direction:column; padding:24px 6%; background:var(--bg); border-bottom:1px solid var(--hairline); }
+}
+@media(max-width:740px) {
   .intro { flex-direction:column; }
   .bio { padding:50px 0 0; width:100%; }
   .bio h1 { font-size: min(14.2vw,84px); margin:20px 0 8px; }
@@ -279,4 +281,56 @@ button { cursor:pointer; }
   *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
   .control[data-paused=auto] .play { display:block; }
   .control[data-paused=auto] .pause { display:none; }
+}
+
+.bio h2 { font-size:clamp(22px,2.65vw,38px); }
+.bio p { max-width:min(500px,44vw); }
+.eyeline { color:var(--ink); text-transform:uppercase; font:12px ui-monospace,monospace; letter-spacing:.1em; }
+#experience { border-block:1px solid var(--hairline); background:radial-gradient(ellipse at 0 0,#8958ff16,transparent 66%); }
+.field { padding-block:90px; display:grid; grid-template-columns:1fr 1fr; gap:9%; }
+.field h2, .study h2 { font-size:clamp(30px,3vw,44px); letter-spacing:-.05em; font-weight:600; line-height:1.1; margin:16px 0 24px; }
+.field h2 span, .study strong { color:var(--ink); }
+.field .role { display:flex; gap:18px; align-items:center; margin-bottom:24px; font-weight:550; }
+.role small { display:block; color:var(--text-muted); margin-top:4px; }
+.field p, .study p { color:var(--text-muted); font-size:15px; line-height:1.7; margin-top:12px; }
+.field h3 { font-size:23px; letter-spacing:-.035em; font-weight:550; margin-bottom:24px; }
+.field li { display:flex; align-items:baseline; gap:22px; padding:20px 0; border-top:1px solid var(--hairline); }
+.field h4, .study h3 { font-size:17px; font-weight:600; letter-spacing:-.02em; }
+.field li p { margin-top:5px; }
+.study-link, .study-top, .study h3 { display:flex; align-items:center; gap:10px; }
+.study-link { font-size:14px; font-weight:600; color:var(--ink); margin:0 0 16px; }
+button.study-link { width:100%; justify-content:space-between; border-block:1px solid var(--hairline); padding:14px 0; }
+.study-link svg { transition:transform .25s; }
+.study-link:hover svg { transform:translateX(4px); }
+body:has(.study[open]) { overflow:hidden; }
+.study { width:min(680px,94vw); max-height:90dvh; margin:auto; padding:32px; border-radius:22px; background:var(--bg-elevated); color:var(--text-primary); border:1px solid var(--hairline); overscroll-behavior:contain; }
+.study::backdrop { background:#01020bc9; backdrop-filter:blur(8px); }
+.study-top { justify-content:space-between; }
+.study-top button { padding:8px; border:1px solid var(--hairline); border-radius:50%; }
+.study h2 { font-size:clamp(26px,3vw,36px); margin-bottom:16px; }
+.study .study-link { margin:20px 0 0; }
+.system { border-radius:14px; padding:22px; margin:24px 0; background:radial-gradient(ellipse at 50% 0,#844af320,transparent),var(--bg); }
+.system h3 { font-size:15px; }
+.system h3 svg { color:var(--ink); }
+.stages { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin:18px 0; }
+.stages button { display:grid; justify-items:center; gap:8px; padding:15px 0; font-size:13px; border-radius:12px; border:1px solid var(--hairline); position:relative; }
+.stages button[aria-pressed=true], .stages button:hover { border-color:var(--ink); color:var(--ink); background:#916eff1c; }
+.connector { position:absolute; left:calc(100% + 9px); top:calc(50% - 8px); color:var(--ink); }
+@media (prefers-reduced-motion:no-preference) {
+  .study[open] { animation:arrive .25s ease-out; }
+  @supports (animation-timeline:view()) {
+    #experience, #skills, #weekly-digest, #contact { animation:arrive linear both; animation-timeline:view(); animation-range:entry 0% entry 26%; }
+  }
+}
+@media(max-width:850px) {
+  .field { grid-template-columns:1fr; padding-block:52px; gap:36px; }
+}
+@media(max-width:740px) {
+  .bio p { max-width:480px; }
+  .bio h2 { font-size:min(6.45vw,34px); }
+  .study { padding:18px; }
+  .system { padding:12px; }
+  .stages { gap:20px; }
+  .stages button { font-size:11px; }
+  .connector { left:calc(100% + 3px); }
 }

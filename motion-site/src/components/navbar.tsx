@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from './theme-provider';
 
-const links = [['hero','Home'], ['projects','Projects'], ['skills','Skills'], ['weekly-digest','Digest']];
+const links = [['hero','Home'], ['projects','Projects'], ['experience','Experience'], ['skills','Skills'], ['weekly-digest','Digest']];
 
 export default function Navbar() {
   const { theme, toggle } = useTheme();

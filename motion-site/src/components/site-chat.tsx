@@ -12,7 +12,7 @@ export default function SiteChat() {
     {
       role: 'assistant',
       content:
-        "Hi — I'm Oscar's site assistant. Ask about AI, cloud engineering, projects, or how to reach him.",
+        "Hi — I'm Oscar's site assistant. Ask about forward deployment, AI projects, or how to reach him.",
     },
   ]);
   const [pending, setPending] = useState(false);

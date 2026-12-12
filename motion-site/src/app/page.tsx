@@ -7,6 +7,8 @@ import { ArrowUpRight, Mail, Plus, Minus } from 'lucide-react';
 import projectData from '@/data/projects.json';
 import digestLatest from '@/data/digest-latest.json';
 import WeeklyDigest from '@/components/weekly-digest';
+import Experience from '@/components/experience';
+import CaseStudy, { studies } from '@/components/case-study';
 import Hero from '@/components/hero';
 import Skills from '@/components/skills';
 import type { DigestLatest } from '@/lib/digest';
@@ -36,8 +38,8 @@ export default function Home() {
         <div id="work" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {(expanded ? projects : projects.slice(0, 3)).map((p, i) => (
             <motion.article
-              key={p.title}
-              className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-colors hover:border-[var(--border-hover)]"
+              key={p.study?.name ?? p.title}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-colors hover:border-[var(--border-hover)]"
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
@@ -54,12 +56,12 @@ export default function Home() {
                   {p.category}
                 </span>
               </div>
-              <div className="p-5">
+              <div className="flex flex-1 flex-col p-5">
                 <h3 className="mb-2 text-lg font-bold text-[var(--text-primary)]">
-                  {p.title}
+                  {p.study?.name ?? p.title}
                 </h3>
                 <p className="mb-4 leading-relaxed text-sm text-[var(--text-muted)]">
-                  {p.desc}
+                  {p.study?.brief ?? p.desc}
                 </p>
                 <div className="mb-4 flex flex-wrap gap-1.5">
                   {p.tech.map((t) => (
@@ -70,6 +72,9 @@ export default function Home() {
                       {t}
                     </span>
                   ))}
+                </div>
+                <div className="mt-auto">
+                  {p.study && <CaseStudy study={p.study} repo={p.github}/>}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                   {p.demo ? (
@@ -97,6 +102,7 @@ export default function Home() {
         </div>
       </section>
 
+      <Experience />
       <Skills />
       <WeeklyDigest digest={digestLatest as DigestLatest} />
 
@@ -112,7 +118,6 @@ export default function Home() {
           viewport={{ once: true }}
           custom={0}
         >
-          <Image src="/oscar-photo.jpg" alt="Oscar Valles" width={80} height={80} className="mb-6 size-20 rounded-full object-cover" />
           <span className="mb-4 inline-block rounded-full border border-[var(--border-subtle)] bg-[var(--bg)] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--text-primary)]">
             Get In Touch
           </span>
@@ -158,6 +163,7 @@ export default function Home() {
 }
 
 const projects = projectData.map((p) => ({
+  study: studies[p.githubUrl.split('/').pop() ?? ''],
   title: p.title,
   desc: p.description,
   tech: p.technologies,
