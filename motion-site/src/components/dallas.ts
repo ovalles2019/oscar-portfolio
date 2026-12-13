@@ -33,7 +33,43 @@ function ring(c: Context,x: number,y: number,r: number,color: string,width=1) {
   c.strokeStyle=color; c.lineWidth=width; c.stroke();
 }
 const range = (n: number) => Array.from({length:n},(_,i)=>i);
+// The texture is a pre-rendered volume with directional sunlight.
+// Place banks at different depths so each passes the camera independently.
+let cloud: HTMLImageElement | undefined;
+function clouds(c: Context,t: number) {
+  if (!cloud?.naturalWidth || t<4.45 || t>8.5) return;
+  c.save();
+  const veil=ease((t-4.6)/1.25)*(1-ease((t-5.85)/1.35));
+  c.globalAlpha=veil*.85;
+  c.fillStyle='#427bb1'; c.fillRect(-320,-320,640,640);
+  for (let layer=3;layer>=0;layer--) {
+    const progress=(t-4.45-layer*.32)/3.05;
+    if (progress<=0 || progress>=1) continue;
+    const zoom=1/(1.38-1.32*progress);
+    const opacity=ease(progress*3.6)*(1-ease((progress-.68)/.32));
+    c.globalAlpha=opacity;
+    for (let i=0;i<8;i++) {
+      const theta=i*tau/8+layer*.72;
+      const radius=(178+185*ease((t-5.55-layer*.15)/1.8)+noise(i+layer*23)*72)*zoom;
+      const size=(322+150*noise(i*11+layer))*zoom;
+      c.save();
+      c.translate(radius*cos(theta)+18*(progress-.5),radius*sin(theta)*.86);
+      c.rotate(.72*sin(i*5+layer));
+      c.drawImage(cloud,-size/2,-size/2,size,size);
+      c.restore();
+    }
+    if (layer===1 && t<6.75) {
+      c.globalAlpha*=1-ease((t-5.8)/.95);
+      const width=440*zoom;
+      c.drawImage(cloud,-width*(.58+.45*ease((t-5.55)/1.35)),-width*.5,width,width);
+    }
+  }
+  c.restore();
+}
+
 function makeEarth() {
+  cloud=new Image();
+  cloud.src='/cloud-bank.webp';
   const land = new Path2D();
   for (const path of coast) {
     land.moveTo(path[0][0],path[0][1]);
@@ -44,21 +80,18 @@ function makeEarth() {
   const dots: Vertex[] = [];
   for (let y=-85;y<85;y+=1.15) {
     for (let x=-180;x<180;x+=1.15/cos(y*rad)) {
-      if (ctx.isPointInPath(land,x,y)) dots.push(vertex(x,y));
+      if (noise(x*19+y*11)>.79 && ctx.isPointInPath(land,x,y)) dots.push(vertex(x,y));
     }
   }
-  const grid = [
-    ...range(24).map(i=>range(91).map(j=>vertex(i*15,j*2-90))),
-    ...range(17).map(i=>range(181).map(j=>vertex(j*2,i*10-80))),
-  ];
+  const grid=geodesic(3);
   return { dots, grid, shore:coast.map(path=>path.map(([x,y])=>vertex(x,y))) };
 }
 let earth: ReturnType<typeof makeEarth>;
 function globe(c: Context,t: number) {
   earth ??= makeEarth();
   const turn = ease(t/4.6), zoom = ease((t-3.6)/3.1);
-  const lon = (-5-91.797*turn)*rad, lat = (17+15.777*turn)*rad;
-  const r = (212+18*turn)*exp(zoom*3.45);
+  const lon = (-32-64.797*turn)*rad, lat = (17+15.777*turn)*rad;
+  const r = (220+14*turn)*exp(zoom*3.45);
   const a=cos(lon), b=sin(lon), d=cos(lat), e=sin(lat);
   function project([x,y,z]: Vertex): Point | null {
     const depth = b*x+a*z;
@@ -72,33 +105,44 @@ function globe(c: Context,t: number) {
     c.shadowBlur=0;
   }
   const sea = c.createRadialGradient(0,0,0,0,0,r);
-  sea.addColorStop(0,'#051330'); sea.addColorStop(.7,'#092650');
-  sea.addColorStop(.94,'#0b4890'); sea.addColorStop(.99,'#1188cf'); sea.addColorStop(1,'#90edff');
+  sea.addColorStop(0,'#020918'); sea.addColorStop(.78,'#04142c');
+  sea.addColorStop(.96,'#0a2e56'); sea.addColorStop(.993,'#1263a3'); sea.addColorStop(1,'#88deff');
   c.fillStyle=sea;
   c.beginPath(); c.arc(0,0,r,0,tau); c.fill();
-  for (const paths of [earth.grid,earth.shore]) {
-    c.beginPath();
-    for (const path of paths) {
-      let start=true;
-      for (const point of path) {
-        const xy=project(point);
-        if (!xy) { start=true; continue; }
-        if (start) c.moveTo(...xy); else c.lineTo(...xy);
-        start=false;
-      }
-    }
-    c.strokeStyle=paths===earth.grid?'#4fafff60':'#65dfff';
-    c.lineWidth=paths===earth.grid?.55:1.1; c.stroke();
+  c.save(); c.clip();
+  glow(c,r*.46,-r*.84,r*1.06,'#2367a060');
+  const light=c.createLinearGradient(-r*.45,r,r*.45,-r);
+  light.addColorStop(0,'#1b63a960'); light.addColorStop(.5,'#5eb9ff99'); light.addColorStop(1,'#c5f6ff');
+  const points=earth.grid.nodes.map(project);
+  c.beginPath();
+  for (const [i,j,k] of earth.grid.triangles) {
+    const u=points[i],v=points[j],w=points[k];
+    if (!u||!v||!w) continue;
+    c.moveTo(...u); c.lineTo(...v); c.lineTo(...w); c.closePath();
   }
-  c.fillStyle='#5acaff';
+  c.strokeStyle=light; c.lineWidth=.68; c.stroke();
+  c.beginPath();
+  for (const path of earth.shore) {
+    let start=true;
+    for (const point of path) {
+      const xy=project(point);
+      if (!xy) { start=true; continue; }
+      if (start) c.moveTo(...xy); else c.lineTo(...xy);
+      start=false;
+    }
+  }
+  c.strokeStyle='#0f98ff66'; c.lineWidth=3; c.stroke();
+  c.strokeStyle='#c0edff'; c.lineWidth=1.06; c.stroke();
+  c.fillStyle='#78caff9e';
   for (const point of earth.dots) {
     const xy=project(point);
     if (!xy) continue;
     const [x,y]=xy;
     if (Math.abs(x)>325 || Math.abs(y)>325) continue;
-    const s=.85*sqrt(r/220);
+    const s=.53*sqrt(r/220);
     c.fillRect(x-s,y-s,2*s,2*s);
   }
+  c.restore();
   const pin=project(vertex(-96.797,32.777));
   if (pin && t>2.25) {
     const [x,y]=pin;
@@ -118,7 +162,7 @@ function globe(c: Context,t: number) {
 }
 
 // Subdivide an icosahedron into a geodesic shell for Reunion Tower.
-function geodesic() {
+function geodesic(levels=2) {
   const g=(1+sqrt(5))/2;
   const unit=(x:number,y:number,z:number):Vertex=>{
     const length=Math.hypot(x,y,z);
@@ -142,7 +186,7 @@ function geodesic() {
     }
     return midpoints.get(key)!;
   }
-  for (let pass=0;pass<2;pass++) {
+  for (let pass=0;pass<levels;pass++) {
     triangles=triangles.flatMap(([i,j,k])=>{
       const a=mid(i,j), b=mid(j,k), d=mid(k,i);
       return [[i,a,d],[j,b,a],[k,d,b],[a,b,d]];
@@ -409,6 +453,7 @@ export function draw(c: Context, time: number, tilt: number, light: boolean) {
     c.fillStyle=haze; c.fillRect(-320,-320,640,640);
     c.globalCompositeOperation='source-over';
   }
+  clouds(c,t);
   if (restart>0) {
     c.globalCompositeOperation='destination-out';
     c.globalAlpha=restart;
