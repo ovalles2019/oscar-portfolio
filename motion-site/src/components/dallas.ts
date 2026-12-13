@@ -131,37 +131,63 @@ for (let i=-6;i<=6;i++) {
     blocks.push([x,z,12+noise(k)* (j===2?38:j===1?70:126),18+noise(k+1)*15]);
   }
 }
+// Continue the downtown grid into a lower district along the approach.
+for (let i=-18;i<=18;i++) {
+  for (let j=-19;j<=14;j++) {
+    if (Math.abs(i)<=6 && j>=-5 && j<=2) continue;
+    if (j===4 || (j===3 && sin(.012*i*44+.8)<.3) || (j===5 && sin(.012*i*44+.8)>-.3)) continue;
+    const k=i*197+j*11;
+    const close=j>5 && Math.abs(i+1.5)<3;
+    blocks.push([i*44,j*45,10+noise(k)*(close?85:62),22+noise(k+1)*13]);
+  }
+}
 function city(c: Context,t: number,tilt: number) {
-  const arrive=ease((t-5.45)/2.65);
-  const angle=.05+.5*ease((t-5.5)/8);
-  const pitch=1.36-1.09*arrive+tilt*.21;
+  // Descend along a street, then bank around downtown and climb above the roofs.
+  const dive=ease((t-5.25)/5.2), bank=ease((t-11.5)/8.6);
+  const sweep=ease((t-8)/7);
+  const eyeX=-66-325*bank, eyeZ=665-225*dive-181*sweep+135*bank;
+  const eyeY=1130-1044*dive+275*bank;
+  const targetX=-66+48*bank, targetY=91*dive+tilt*34;
+  const angle=Math.atan2(targetX-eyeX,eyeZ);
+  const pitch=Math.atan2(eyeY-targetY,Math.hypot(targetX-eyeX,eyeZ));
   const a=cos(angle), b=sin(angle), d=cos(pitch), e=sin(pitch);
-  const distance=1250-430*arrive+45*ease((t-8)/6);
-  const depth=(x: number,z: number)=>z*a-x*b;
+  const lens=368+76*bank;
+  const depth=(x: number,z: number)=>(eyeZ-z)*a+(x-eyeX)*b;
+  const scaleAt=(x: number,z: number,h: number)=>lens/Math.max(3,depth(x,z)*d+(eyeY-h)*e);
   function p(x: number,z: number,h=0): Point {
-    const y=h-94*arrive, v=depth(x,z);
-    const k=845/(distance-v*d-y*e);
-    return [(x*a+z*b)*k,(v*e-y*d)*k+12];
+    const k=scaleAt(x,z,h);
+    return [((x-eyeX)*a+(z-eyeZ)*b)*k,((eyeY-h)*d-depth(x,z)*e)*k];
   }
-  glow(c,0,-18,279,'#0068ff99');
-  for (let i=-13;i<=13;i++) {
-    line(c,[p(i*44-22,-480),p(i*44-22,300)],'#298cff88',.7);
-    line(c,[p(-540,i*45-22),p(540,i*45-22)],'#3199ff88',.7);
+  glow(c,0,-35,344,'#006dff99');
+  glow(c,0,12,220,'#0d9bff65');
+  for (let i=-18;i<=18;i++) {
+    const x=i*44-22,z=i*45-22;
+    line(c,[p(x,-900),p(x,700)],'#298cff99',.75);
+    line(c,[p(-830,z),p(830,z)],'#3199ff88',.75);
+    for (const offset of [-3,3]) {
+      line(c,[p(x+offset,-900),p(x+offset,700)],'#43abff88',.55);
+      const car=((t*62+noise(i+offset)*1200)%1200)-600;
+      line(c,[p(x+offset,car),p(x+offset,car+9)],'#bfffff',1.5);
+    }
   }
-  for (let i=0;i<6;i++) {
-    const route=(x: number)=>p(x,165+43*sin(.012*x+.8)+i*4,4);
-    line(c,range(120).map(j=>route(j*8-480)),i%3?'#118cff':'#63faff',i%3?.85:1.45);
-    for (let j=0;j<13;j++) {
-      const x=((t*84+j*67+i*26)%850-425)*(i%2?1:-1);
+  // Curving expressway and moving headlights.
+  for (let i=0;i<5;i++) {
+    const route=(x: number)=>p(x,166+27*sin(.012*x+.8)+i*4,3);
+    line(c,range(165).map(j=>route(j*8-660)),i%2?'#118cff':'#63faff',i%2?.85:1.45);
+    for (let j=0;j<17;j++) {
+      const x=((t*84+j*73+i*26)%1240-620)*(i%2?1:-1);
       line(c,[route(x),route(x+9)],'#ecffff',1.75);
     }
   }
-  const sorted=[...blocks].sort(([x,z],[u,v])=>depth(x,z)-depth(u,v));
+  const sorted=blocks.filter(([x,z])=>depth(x,z)>0 && Math.abs((x-eyeX)*a+(z-eyeZ)*b)<depth(x,z)+eyeY+50)
+    .sort(([x,z],[u,v])=>depth(u,v)-depth(x,z));
   for (const [x,z,height,size,id] of sorted) {
-    const h=height*ease((t-5.8-noise(x+z)*.55)/1.8);
+    const h=height*ease((t-5.25-noise(x+z)*.3)/1.25);
     if (h<1) continue;
     const [cx,cy]=p(x,z,h);
-    if (Math.abs(cx)>370) continue;
+    const scale=scaleAt(x,z,h);
+    if (Math.abs(cx)>330+size*scale || cy>340+size*scale) continue;
+    const detail=scale>.46 || id;
     if (id==='reunion') {
       for (const offset of [-8,-4,0,4,8]) {
         line(c,[p(x+offset,z),p(x+offset,z,h)],'#0d3564',5);
@@ -170,7 +196,7 @@ function city(c: Context,t: number,tilt: number) {
       const radius=25;
       c.save();
       c.translate(cx,cy);
-      const scale=ease(h/height);
+      const scale=ease(h/height)*scaleAt(x,z,h);
       c.scale(scale,scale);
       c.translate(-cx,-cy);
       glow(c,cx,cy,66,'#169dffdf');
@@ -195,14 +221,17 @@ function city(c: Context,t: number,tilt: number) {
       continue;
     }
     const w=size/2;
-    const edge=id==='plaza'?'#4affd1':id?'#7eefff':'#3588da';
-    const corners=[[x-w,z-w],[x-w,z+w],[x+w,z+w],[x+w,z-w]];
+    const edge=id==='plaza'?'#4affd1':id?'#7eefff':scale>.75?'#51b4ff':'#3588da';
+    const sx=eyeX<x?1:-1, sz=eyeZ>z?1:-1;
+    const corners=[[x-sx*w,z-sz*w],[x-sx*w,z+sz*w],[x+sx*w,z+sz*w],[x+sx*w,z-sz*w]];
     const roof=corners.map(([u,v],i)=>p(u,v,h*(id==='fountain'?[1,.76,.66,.84][i]:1)));
     for (const side of [0,1]) {
+      if (side===0 ? Math.abs(eyeX-x)<w : Math.abs(eyeZ-z)<w) continue;
       const [u,v]=corners[side], [m,n]=corners[side+1];
       const face=[p(u,v),p(m,n),roof[side+1],roof[side],p(u,v)];
       const color=side?(id?'#092958':'#0a2246'):'#061632';
       line(c,face,edge,id?1.6:.65,color);
+      if (!detail) continue;
       const rows=Math.floor(height/5),cols=Math.floor(size/4);
       c.save(); c.clip();
       c.beginPath();
@@ -214,13 +243,22 @@ function city(c: Context,t: number,tilt: number) {
           const s=(i+.2)/cols;
           const [px,py]=p(u+(m-u)*s,v+(n-v)*s,y);
           c.fillStyle=(i+j)%4?'#36baff':'#abfaff';
-          c.fillRect(px,py,side?2.2:1,1.35);
+          c.fillRect(px,py,Math.min(3,scale*1.9),Math.min(2,scale*1.2));
         }
       }
-      c.strokeStyle=side?'#2062a7':'#10356e'; c.lineWidth=.55; c.stroke();
+      for (let j=1;j<cols;j+=2) {
+        const f=j/cols;
+        const xx=u+(m-u)*f,zz=v+(n-v)*f;
+        c.moveTo(...p(xx,zz)); c.lineTo(...p(xx,zz,h));
+      }
+      c.strokeStyle=scale>1.6?'#287ec1':side?'#2062a7':'#10356e'; c.lineWidth=scale>1.6?.85:.55; c.stroke();
       c.restore();
     }
-    line(c,roof,edge,1,'#144a86');
+    if (eyeY>h) line(c,roof,edge,detail?.9:.45,'#10396b');
+    if (!id && scale>1.4 && eyeY>h) {
+      const inset=corners.map(([u,v])=>p(x+(u-x)*.74,z+(v-z)*.74,h));
+      line(c,inset,'#3478b3',.85,'#092950');
+    }
     if (id) {
       glow(c,cx,cy,44,'#2eaeff59');
       if (id==='plaza') {
@@ -240,11 +278,11 @@ function city(c: Context,t: number,tilt: number) {
   }
 }
 export function draw(c: Context, time: number, tilt: number, light: boolean) {
-  const size=c.canvas.width, t=time%15;
+  const size=c.canvas.width, t=time%21;
   c.clearRect(0,0,size,size);
   c.save();
   c.translate(size/2,size/2); c.scale(size/640,size/640);
-  const reveal=ease((t-5.3)/1.1), restart=ease((t-13.3)/1.7);
+  const reveal=ease((t-5.3)/1.1), restart=ease((t-19.3)/1.7);
   if (reveal<1) {
     c.globalAlpha=1-reveal;
     globe(c,t);
@@ -252,6 +290,13 @@ export function draw(c: Context, time: number, tilt: number, light: boolean) {
   if (reveal>0) {
     c.globalAlpha=reveal;
     city(c,t,tilt);
+    // Blend the distant edge of the district into atmospheric haze.
+    const haze=c.createLinearGradient(0,-190,0,-48);
+    haze.addColorStop(0,'#000'); haze.addColorStop(1,'transparent');
+    c.globalCompositeOperation='destination-out';
+    c.globalAlpha=reveal*(1-ease((t-7.6)/1.8));
+    c.fillStyle=haze; c.fillRect(-320,-320,640,640);
+    c.globalCompositeOperation='source-over';
   }
   if (restart>0) {
     c.globalCompositeOperation='destination-out';
@@ -267,12 +312,14 @@ export function draw(c: Context, time: number, tilt: number, light: boolean) {
   mask.addColorStop(0,'black'); mask.addColorStop(1,'transparent');
   c.fillStyle=mask; c.fillRect(-320,-320,640,640);
   c.globalCompositeOperation='source-over';
-  if (t>7 && t<13.8) {
-    c.globalAlpha=ease(t-7)* (1-ease(t-12.8));
+  if (t>14 && t<19.8) {
+    c.globalAlpha=ease(t-14)* (1-ease(t-18.8));
     c.textAlign='center';
-    c.fillStyle=light?'#004fa9':'#99e5ff';
     c.font='600 16px monospace';
-    c.fillText('D A L L A S   /   T X',0,241);
+    c.fillStyle='#031128df'; c.fillRect(-120,244,240,28);
+    c.fillStyle=light?'#e4f4ff':'#99e5ff';
+    c.shadowColor='#00112b'; c.shadowBlur=6;
+    c.fillText('D A L L A S   /   T X',0,264);
   }
   c.restore();
 }
