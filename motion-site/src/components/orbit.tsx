@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useTheme } from './theme-provider';
-import { draw } from './dallas';
+import { draw as drawDallas } from './dallas';
+import { drawMesh } from './mesh';
 
-export default function Orbit() {
+export default function Orbit({ scene = 'dallas' }: { scene?: 'dallas' | 'mesh' }) {
+  const mesh = scene === 'mesh';
+  const label = mesh ? 'experience background' : 'animation';
   const canvas = useRef<HTMLCanvasElement>(null);
   const phase = useRef(0);
   const pitchOffset = useRef(0);
@@ -13,6 +16,7 @@ export default function Orbit() {
   const { theme } = useTheme();
 
   useEffect(() => {
+    const draw = mesh ? drawMesh : drawDallas;
     const el = canvas.current!;
     const ctx = el.getContext('2d');
     if (!ctx) return;
@@ -23,7 +27,7 @@ export default function Orbit() {
     }
     function tick(now: number) {
       if (now - last >= 32) {
-        phase.current += Math.min(now - last, 60) * .001;
+        phase.current += Math.min(now - last, 60) * (mesh ? .00028 : .001);
         pitchOffset.current += (target - pitchOffset.current) * .07;
         last = now;
         render();
@@ -60,15 +64,15 @@ export default function Orbit() {
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('pointermove', pointer);
     };
-  }, [paused, theme]);
+  }, [paused, theme, mesh]);
 
   return (
-    <div className="orbit" data-scene="dallas">
+    <div className={mesh ? 'experience-mesh' : 'orbit'} data-scene={scene}>
       <canvas ref={canvas} aria-hidden/>
       <button className="control" data-paused={paused ?? 'auto'}
         onClick={() => setPaused(!(paused ?? matchMedia('(prefers-reduced-motion: reduce)').matches))}>
-        <span className="pause"><Pause size={14}/><span className="sr-only">Pause animation</span></span>
-        <span className="play"><Play size={14}/><span className="sr-only">Play animation</span></span>
+        <span className="pause"><Pause size={14}/><span className="sr-only">Pause {label}</span></span>
+        <span className="play"><Play size={14}/><span className="sr-only">Play {label}</span></span>
       </button>
     </div>
   );
