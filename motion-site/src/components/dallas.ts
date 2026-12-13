@@ -33,36 +33,43 @@ function ring(c: Context,x: number,y: number,r: number,color: string,width=1) {
   c.strokeStyle=color; c.lineWidth=width; c.stroke();
 }
 const range = (n: number) => Array.from({length:n},(_,i)=>i);
-// The texture is a pre-rendered volume with directional sunlight.
-// Place banks at different depths so each passes the camera independently.
+// Four independently lit volumes in a 2x2 atlas. Their offsets are in
+// camera space, with the most distant layer drawn first.
 let cloud: HTMLImageElement | undefined;
+const banks = [
+  // tile, x, y, width, rotation, entry time, flight time
+  [2, 145, -166, 620, -.15, 4.72, 3.15],
+  [0,-208, -115, 562,  .06, 4.58, 3.06],
+  [1, 194,   94, 529, -.21, 4.54, 2.87],
+  [3,-105,   89, 538,  .03, 4.54, 2.42],
+  [2,-253,   31, 447,  .12, 4.32, 2.05],
+  [0, 226,  165, 572, -.06, 4.26, 1.90],
+];
 function clouds(c: Context,t: number) {
-  if (!cloud?.naturalWidth || t<4.45 || t>8.5) return;
+  if (!cloud?.naturalWidth || t<4.26 || t>7.9) return;
   c.save();
-  const veil=ease((t-4.6)/1.25)*(1-ease((t-5.85)/1.35));
-  c.globalAlpha=veil*.85;
-  c.fillStyle='#427bb1'; c.fillRect(-320,-320,640,640);
-  for (let layer=3;layer>=0;layer--) {
-    const progress=(t-4.45-layer*.32)/3.05;
-    if (progress<=0 || progress>=1) continue;
-    const zoom=1/(1.38-1.32*progress);
-    const opacity=ease(progress*3.6)*(1-ease((progress-.68)/.32));
-    c.globalAlpha=opacity;
-    for (let i=0;i<8;i++) {
-      const theta=i*tau/8+layer*.72;
-      const radius=(178+185*ease((t-5.55-layer*.15)/1.8)+noise(i+layer*23)*72)*zoom;
-      const size=(322+150*noise(i*11+layer))*zoom;
-      c.save();
-      c.translate(radius*cos(theta)+18*(progress-.5),radius*sin(theta)*.86);
-      c.rotate(.72*sin(i*5+layer));
-      c.drawImage(cloud,-size/2,-size/2,size,size);
-      c.restore();
-    }
-    if (layer===1 && t<6.75) {
-      c.globalAlpha*=1-ease((t-5.8)/.95);
-      const width=440*zoom;
-      c.drawImage(cloud,-width*(.58+.45*ease((t-5.55)/1.35)),-width*.5,width,width);
-    }
+  const veil=ease((t-4.58)/1.05)*(1-ease((t-5.82)/1.14));
+  c.globalAlpha=veil*.9;
+  const atmosphere=c.createLinearGradient(-80,175,64,-180);
+  atmosphere.addColorStop(0,'#041831');
+  atmosphere.addColorStop(.64,'#114a85');
+  atmosphere.addColorStop(1,'#4bbdff');
+  c.fillStyle=atmosphere;
+  c.fillRect(-320,-320,640,640);
+  const tile=cloud.naturalWidth/2;
+  for (const [index,x,y,width,angle,start,duration] of banks) {
+    const u=(t-start)/duration;
+    if (u<=0 || u>=1) continue;
+    const zoom=1/(1.5-1.29*u);
+    c.save();
+    c.globalAlpha=ease(u*3.3)*(1-ease((u-.56)/.44));
+    c.scale(zoom,zoom);
+    const spread=ease((t-5.72)/1.48);
+    c.translate(x*(1+.36*spread)+u*30,y*(1+.55*spread)-32*u);
+    c.rotate(angle);
+    c.drawImage(cloud,(index%2)*tile,Math.floor(index/2)*tile,tile,tile,
+      -width/2,-width*.42,width,width*.84);
+    c.restore();
   }
   c.restore();
 }
