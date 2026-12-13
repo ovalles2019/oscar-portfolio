@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 
@@ -7,9 +9,41 @@ const approach = [
   ['Prepare for deployment', 'I define what counts as a failure, how the team will spot it, and when a person should take over.'],
 ];
 
+function ExperienceLights() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <>
+      <div className="experience-lights" aria-hidden="true" data-paused={paused}>
+        <svg viewBox="0 0 1600 110" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="wave-light">
+              <stop stopColor="#106aff" />
+              <stop offset=".26" stopColor="#5be5ff" />
+              <stop offset=".5" stopColor="#147aff" />
+              <stop offset=".78" stopColor="#5be5ff" />
+              <stop offset="1" stopColor="#106aff" />
+            </linearGradient>
+          </defs>
+          {Array.from({ length: 18 }, (_, i) => (
+            <path key={i} stroke="url(#wave-light)" strokeWidth={i === 0 ? 1.6 : .8}
+              opacity={i === 0 ? .9 : .42 - i * .018}
+              d={`M0 ${72+i} Q200 ${-35+7*i} 400 ${57+i}
+                 T800 ${57+i} T1200 ${57+i} T1600 ${57+i}`} />
+          ))}
+        </svg>
+      </div>
+      <button className="control wave-control" aria-label={paused ? 'Play background motion' : 'Pause background motion'}
+        onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={14}/> : <Pause size={14}/>}
+      </button>
+    </>
+  );
+}
+
 export default function Experience() {
   return (
     <section id="experience" aria-labelledby="experience-title">
+      <ExperienceLights />
       <div className="frame field">
         <div>
           <span className="eyeline">Experience</span>

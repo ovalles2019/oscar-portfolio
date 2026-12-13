@@ -240,8 +240,28 @@ button { cursor:pointer; }
 .project-heading { justify-content:space-between; margin-bottom:32px; }
 .project-heading h2 { font-size:clamp(28px,3.1vw,46px); font-weight:600; letter-spacing:-.055em; }
 .project-heading button { gap:9px; }
-#work article { transition:translate .3s,border-color .3s; }
-#work article:hover { translate:0 -5px; border-color:var(--ink); }
+#work article {
+  --project-glow: 0 0 8px #28acff9c, 0 0 28px #078bff66,
+    0 8px 45px -6px #006aff55, inset 0 0 24px #159aff17;
+  transition: translate .28s ease, border-color .24s ease, box-shadow .28s ease;
+}
+html[data-theme='light'] #work article {
+  --project-glow: 0 0 8px #008cff59, 0 0 28px #087aff33,
+    0 8px 40px -6px #005edb38, inset 0 0 24px #008cff0a;
+}
+#work article:has(:focus-visible) {
+  border-color: var(--ink);
+  box-shadow: var(--project-glow);
+}
+@media (hover: hover) and (pointer: fine) {
+  #work article:hover {
+    border-color: var(--ink);
+    box-shadow: var(--project-glow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #work article:hover { translate: 0 -5px; }
+  }
+}
 #work h3 { letter-spacing:-.025em; }
 #skills > div, #weekly-digest, #contact { width:min(86%,1216px); padding-inline:0; }
 @media(max-width:900px) {
@@ -285,7 +305,42 @@ button { cursor:pointer; }
 .bio h2 { font-size:clamp(22px,2.65vw,38px); }
 .bio p { max-width:min(500px,44vw); }
 .eyeline { color:var(--ink); text-transform:uppercase; font:12px ui-monospace,monospace; letter-spacing:.1em; }
-#experience { border-block:1px solid var(--hairline); background:radial-gradient(ellipse at 0 0,#168bff17,transparent 66%); }
+#experience { position:relative; isolation:isolate; border-block:1px solid var(--hairline); background:radial-gradient(ellipse at 0 0,#168bff17,transparent 66%); }
+.experience-lights {
+  position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+}
+.experience-lights::before, .experience-lights::after {
+  content:""; position:absolute; left:-20%; width:80%; height:100%;
+  background:radial-gradient(ellipse 48% 16% at 50% 94%, #00caff59, transparent),
+    radial-gradient(ellipse 50% 70% at 50% 100%, #006eff4a, transparent);
+}
+.experience-lights::after {
+  inset:auto -20% 0 auto; transform:rotate(180deg); opacity:.52;
+}
+.experience-lights svg {
+  position:absolute; width:160%; left:-30%; bottom:0; height:100px;
+  filter:drop-shadow(0 0 5px #138fff); opacity:.8;
+}
+html[data-theme='light'] .experience-lights { opacity:.45; }
+#experience .wave-control { top:18px; right:5%; background:var(--bg); }
+@media (prefers-reduced-motion:no-preference) {
+  .experience-lights::before { animation:drift 8s ease-in-out infinite alternate; }
+  .experience-lights::after { animation:drift 10s ease-in-out infinite alternate-reverse; left:-20%; }
+  .experience-lights svg { animation:ripple 9s ease-in-out infinite alternate; }
+  .experience-lights[data-paused=true]::before,
+  .experience-lights[data-paused=true]::after,
+  .experience-lights[data-paused=true] svg { animation-play-state:paused; }
+  @keyframes drift { to { translate:75% 0; } }
+  @keyframes ripple { from { translate:-17% 0; } to { translate:17% 0; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  #experience .wave-control { display:none; }
+  #work article:hover img { transform:none; }
+}
+@media (max-width:850px) {
+  .experience-lights svg { height:72px; }
+  .field.frame { padding-block:64px 82px; }
+}
 .field { padding-block:90px; display:grid; grid-template-columns:1fr 1fr; gap:9%; }
 .field h2, .study h2 { font-size:clamp(30px,3vw,44px); letter-spacing:-.05em; font-weight:600; line-height:1.1; margin:16px 0 24px; }
 .field h2 span, .study strong { color:var(--ink); }
