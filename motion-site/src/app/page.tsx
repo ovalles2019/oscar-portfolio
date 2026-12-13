@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { motion, MotionConfig } from 'framer-motion';
-import { ArrowUpRight, Mail, Plus, Minus } from 'lucide-react';
+import { ArrowUpRight, Mail, Plus, Minus, ScanLine, Workflow, ChartNoAxesCombined } from 'lucide-react';
 import projectData from '@/data/projects.json';
 import digestLatest from '@/data/digest-latest.json';
 import WeeklyDigest from '@/components/weekly-digest';
@@ -35,70 +35,74 @@ export default function Home() {
             {expanded ? <>Show less <Minus size={16}/></> : <>View all {projects.length} <Plus size={16}/></>}
           </button>
         </div>
-        <div id="work" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {(expanded ? projects : projects.slice(0, 3)).map((p, i) => (
-            <motion.article
-              key={p.study?.name ?? p.title}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-colors hover:border-[var(--border-hover)]"
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={i % 3}
-            >
-              <div className="relative aspect-video overflow-hidden">
-                <Image fill unoptimized
-                  src={p.image}
-                  alt=""
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 rounded-md border border-[var(--border-subtle)] bg-black/60 px-3 py-1 text-[10px] font-bold tracking-wider text-white">
-                  {p.category}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="mb-2 text-lg font-bold text-[var(--text-primary)]">
-                  {p.study?.name ?? p.title}
-                </h3>
-                <p className="mb-4 leading-relaxed text-sm text-[var(--text-muted)]">
-                  {p.study?.brief ?? p.desc}
-                </p>
-                <div className="mb-4 flex flex-wrap gap-1.5">
-                  {p.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)]"
-                    >
-                      {t}
+        <div id="work">
+          {!expanded ? <ProjectShowcase /> : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((p, i) => (
+                <motion.article
+                  key={p.study?.name ?? p.title}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-colors hover:border-[var(--border-hover)]"
+                  variants={fadeUp}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                  custom={i % 3}
+                >
+                  <div className="relative aspect-video overflow-hidden">
+                    <Image fill unoptimized
+                      src={p.image}
+                      alt=""
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 left-3 rounded-md border border-[var(--border-subtle)] bg-black/60 px-3 py-1 text-[10px] font-bold tracking-wider text-white">
+                      {p.category}
                     </span>
-                  ))}
-                </div>
-                <div className="mt-auto">
-                  {p.study && <CaseStudy study={p.study} repo={p.github}/>}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                  {p.demo ? (
-                    <a
-                      href={p.demo}
-                      target={p.demo.startsWith('/') ? undefined : '_blank'}
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-green hover:opacity-80"
-                    >
-                      Live Demo <ArrowUpRight size={14} />
-                    </a>
-                  ) : null}
-                  <a
-                    href={p.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)] hover:opacity-80"
-                  >
-                    Source Code <ArrowUpRight size={14} />
-                  </a>
-                </div>
-              </div>
-            </motion.article>
-          ))}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="mb-2 text-lg font-bold text-[var(--text-primary)]">
+                      {p.study?.name ?? p.title}
+                    </h3>
+                    <p className="mb-4 leading-relaxed text-sm text-[var(--text-muted)]">
+                      {p.study?.brief ?? p.desc}
+                    </p>
+                    <div className="mb-4 flex flex-wrap gap-1.5">
+                      {p.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-auto">
+                      {p.study && <CaseStudy study={p.study} repo={p.github}/>}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {p.demo ? (
+                        <a
+                          href={p.demo}
+                          target={p.demo.startsWith('/') ? undefined : '_blank'}
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-green hover:opacity-80"
+                        >
+                          Live Demo <ArrowUpRight size={14} />
+                        </a>
+                      ) : null}
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)] hover:opacity-80"
+                      >
+                        Source Code <ArrowUpRight size={14} />
+                      </a>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -172,3 +176,51 @@ const projects = projectData.map((p) => ({
   github: p.githubUrl,
   demo: p.demoUrl,
 }));
+
+const featured = [ScanLine, Workflow, ChartNoAxesCombined].map((Icon, i) => ({
+  ...projects[i], Icon,
+}));
+
+function ProjectShowcase() {
+  const [active, setActive] = useState(0);
+
+  return (
+    <div className="project-showcase">
+      {featured.map(({ Icon, study, image, github, demo, category, tech }, i) => {
+        const open = i === active;
+        return (
+          <article key={github} data-open={open}
+            onPointerEnter={event => {
+              // Don't hide a focused link while someone navigates with the keyboard.
+              if (event.pointerType === 'mouse' && !event.currentTarget.parentElement?.querySelector(':focus-visible')) {
+                setActive(i);
+              }
+            }}>
+            <Image fill unoptimized src={image} alt="" className="project-cover" />
+            <h3>
+              <button className="project-tab" aria-expanded={open} aria-controls={'feature-' + i}
+                onClick={() => setActive(i)}>
+                <Icon size={24} aria-hidden />
+                <span>{study.name}</span>
+              </button>
+            </h3>
+            <div id={'feature-' + i} className="project-detail" inert={!open}>
+              <span className="project-category">{category}</span>
+              <CaseStudy study={study} repo={github} />
+              <div className="project-caption">
+                <p>{study.brief}</p>
+                <small>{tech.join('  ·  ')}</small>
+                <div className="flex gap-6">
+                  {demo && <a href={demo} target={demo.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">
+                    Live Demo <ArrowUpRight size={16} />
+                  </a>}
+                  <a href={github} target="_blank" rel="noopener noreferrer">Source Code <ArrowUpRight size={16} /></a>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
