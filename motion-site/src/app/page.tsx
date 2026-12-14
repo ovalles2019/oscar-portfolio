@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   ExternalLink,
   Mail,
-  Download,
   ArrowUpRight,
 } from 'lucide-react';
 
@@ -102,13 +101,6 @@ export default function Home() {
             viewport={{ once: true }}
             custom={4}
           >
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold text-sm hover:shadow-lg hover:shadow-indigo-500/25 transition-all"
-            >
-              <Download size={16} /> Download Resume
-            </a>
             <a
               href="https://github.com/ovalles2019"
               target="_blank"

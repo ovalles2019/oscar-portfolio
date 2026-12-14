@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'dart:html' as html;
 import '../widgets/nav_bar.dart';
 import '../widgets/ai_chat_widget.dart';
 import '../../widgets/floating_skills_widget.dart';
-import '../../services/download_counter_service.dart';
 import '../../utils/responsive_helper.dart';
 import '../../utils/scroll_animations.dart';
 
@@ -35,7 +32,7 @@ class _AboutPageState extends State<AboutPage> {
               children: [
                 ScrollRevealAnimation(
                   delay: const Duration(milliseconds: 200),
-                  child: _HeroSection(onLaunchUrl: _launchUrl),
+                  child: const _HeroSection(),
                 ),
                 SizedBox(height: ResponsiveHelper.responsiveValue(
                   context,
@@ -62,59 +59,10 @@ class _AboutPageState extends State<AboutPage> {
       ),
     );
   }
-
-  Future<void> _launchUrl(BuildContext context, String url) async {
-    if (url.contains('resume.pdf')) {
-      try {
-        // For Flutter web, use the correct asset path
-        final resumeUrl = Uri.parse('/assets/assets/resume.pdf');
-        
-        // Try to launch the URL directly
-        if (await canLaunchUrl(resumeUrl)) {
-          await launchUrl(resumeUrl, mode: LaunchMode.externalApplication);
-          // Increment download counter
-          DownloadCounterService.incrementDownloadCount();
-          // Trigger rebuild to update counter display
-          if (mounted) setState(() {});
-        } else {
-          // Fallback: create a download link
-          html.AnchorElement(href: '/assets/assets/resume.pdf')
-            ..setAttribute('download', 'resume.pdf')
-              ..click();
-          // Increment download counter
-          DownloadCounterService.incrementDownloadCount();
-          // Trigger rebuild to update counter display
-          if (mounted) setState(() {});
-        }
-          } catch (e) {
-        // Show error message with helpful instructions
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-            content: Text('Resume download failed. Please try right-clicking the button and select "Save as..."'),
-            duration: Duration(seconds: 5),
-                action: SnackBarAction(
-                  label: 'Copy Link',
-                  onPressed: () {
-                    // Copy the direct link to clipboard
-                    html.window.navigator.clipboard?.writeText('/assets/assets/resume.pdf');
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Link copied to clipboard!')),
-                    );
-                  },
-                ),
-          ),
-        );
-      }
-    } else if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url));
-    }
-  }
 }
 
 class _HeroSection extends StatelessWidget {
-  final Future<void> Function(BuildContext, String) onLaunchUrl;
-  
-  const _HeroSection({required this.onLaunchUrl});
+  const _HeroSection();
   
   @override
   Widget build(BuildContext context) {
@@ -285,48 +233,6 @@ class _HeroSection extends StatelessWidget {
                             borderRadius: BorderRadius.circular(25),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1F6F4A).withOpacity(0.4),
-                                blurRadius: 20,
-                                offset: const Offset(0, 8),
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () => onLaunchUrl(context, '/assets/assets/resume.pdf'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF1F6F4A),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                                shadowColor: Colors.transparent,
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    DownloadCounterService.downloadCountText,
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
-                              BoxShadow(
                                 color: const Color(0xFF6FD39B).withOpacity(0.3),
                                 blurRadius: 15,
                                 offset: const Offset(0, 6),
@@ -367,45 +273,6 @@ class _HeroSection extends StatelessWidget {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF1F6F4A).withOpacity(0.4),
-                                blurRadius: 20,
-                                offset: const Offset(0, 8),
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: ElevatedButton(
-                            onPressed: () => onLaunchUrl(context, 'assets/resume.pdf'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1F6F4A),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                              shadowColor: Colors.transparent,
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  DownloadCounterService.downloadCountText,
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 20),
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(25),

@@ -79,7 +79,6 @@ class _HomePageState extends State<HomePage>
                   maxW: maxW,
                   compact: compact,
                   onWork: () => Navigator.of(context).pushNamed('/projects'),
-                  onResume: () => _open('/assets/assets/resume.pdf'),
                 ),
               ),
               SliverToBoxAdapter(child: SizedBox(height: gap)),
@@ -158,7 +157,7 @@ class _Hero extends StatelessWidget {
   final AnimationController entrance;
   final double pad, maxW;
   final bool compact;
-  final VoidCallback onWork, onResume;
+  final VoidCallback onWork;
 
   const _Hero({
     required this.entrance,
@@ -166,7 +165,6 @@ class _Hero extends StatelessWidget {
     required this.maxW,
     required this.compact,
     required this.onWork,
-    required this.onResume,
   });
 
   Animation<double> _fade(double s, double e) =>
@@ -247,17 +245,6 @@ class _Hero extends StatelessWidget {
                   position: _slide(0.35, 0.68),
                   child: Wrap(spacing: 12, runSpacing: 12, children: [
                     _GradientBtn(label: 'Explore Work', onTap: onWork, scheme: s),
-                    OutlinedButton(
-                      onPressed: onResume,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.download_rounded, size: 16, color: s.onSurface),
-                          const SizedBox(width: 8),
-                          const Text('Resume'),
-                        ],
-                      ),
-                    ),
                   ]),
                 ),
               ),
