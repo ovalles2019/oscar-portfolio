@@ -61,7 +61,6 @@ flutter:
   assets:
     - assets/avatar.jpg
     - assets/og.png
-    - assets/resume.pdf
     - assets/images/
     - lib/data/projects.json
 

@@ -1,11 +1,8 @@
-import 'dart:html' as html;
-
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/projects.dart';
 import '../../models/project.dart';
-import '../../services/download_counter_service.dart';
 import '../widgets/ai_chat_widget.dart';
 import '../widgets/nav_bar.dart';
 import '../widgets/project_card.dart';
@@ -87,30 +84,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _launchUrl(BuildContext context, String url) async {
-    if (url.contains('resume.pdf')) {
-      try {
-        final resumeUrl = Uri.parse('/assets/assets/resume.pdf');
-        if (await canLaunchUrl(resumeUrl)) {
-          await launchUrl(resumeUrl, mode: LaunchMode.externalApplication);
-        } else {
-          html.AnchorElement(href: '/assets/assets/resume.pdf')
-            ..setAttribute('download', 'Oscar-Valles-Resume.pdf')
-            ..click();
-        }
-        DownloadCounterService.incrementDownloadCount();
-        if (mounted) setState(() {});
-      } catch (_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Resume download failed. Please try opening it in a new tab.',
-            ),
-          ),
-        );
-      }
-      return;
-    }
-
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -136,7 +109,6 @@ class _HomePageState extends State<HomePage> {
               children: [
                 _HeroSection(
                   horizontalPadding: horizontalPadding,
-                  onLaunchUrl: _launchUrl,
                   onViewWork: () => _scrollToSection('projects'),
                   onContact: () => _scrollToSection('contact'),
                 ),
@@ -277,13 +249,11 @@ class _SectionShell extends StatelessWidget {
 
 class _HeroSection extends StatelessWidget {
   final double horizontalPadding;
-  final Future<void> Function(BuildContext, String) onLaunchUrl;
   final VoidCallback onViewWork;
   final VoidCallback onContact;
 
   const _HeroSection({
     required this.horizontalPadding,
-    required this.onLaunchUrl,
     required this.onViewWork,
     required this.onContact,
   });
@@ -324,7 +294,6 @@ class _HeroSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _HeroCopy(
-                    onLaunchUrl: onLaunchUrl,
                     onViewWork: onViewWork,
                     onContact: onContact,
                   ),
@@ -338,7 +307,6 @@ class _HeroSection extends StatelessWidget {
                   Expanded(
                     flex: 6,
                     child: _HeroCopy(
-                      onLaunchUrl: onLaunchUrl,
                       onViewWork: onViewWork,
                       onContact: onContact,
                     ),
@@ -356,12 +324,10 @@ class _HeroSection extends StatelessWidget {
 }
 
 class _HeroCopy extends StatelessWidget {
-  final Future<void> Function(BuildContext, String) onLaunchUrl;
   final VoidCallback onViewWork;
   final VoidCallback onContact;
 
   const _HeroCopy({
-    required this.onLaunchUrl,
     required this.onViewWork,
     required this.onContact,
   });
@@ -414,11 +380,6 @@ class _HeroCopy extends StatelessWidget {
               onPressed: onViewWork,
               icon: const Icon(Icons.grid_view_rounded),
               label: const Text('View case studies'),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => onLaunchUrl(context, '/assets/assets/resume.pdf'),
-              icon: const Icon(Icons.download_rounded),
-              label: Text(DownloadCounterService.downloadCountText),
             ),
             FilledButton.tonalIcon(
               onPressed: onContact,
