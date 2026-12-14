@@ -1,4 +1,5 @@
 import { ArrowDown, Download, Mail } from 'lucide-react';
+import Skyline from './skyline';
 import Orbit from './orbit';
 
 export default function Hero() {
@@ -29,6 +30,7 @@ export default function Hero() {
           </div>
         </div>
         <Orbit/>
+        <Skyline/>
       </div>
     </section>
   );
