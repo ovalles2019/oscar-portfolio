@@ -1,4 +1,4 @@
-import { ArrowDown, Download, Mail } from 'lucide-react';
+import { ArrowDown, Mail } from 'lucide-react';
 import Orbit from './orbit';
 
 export default function Hero() {
@@ -12,7 +12,6 @@ export default function Hero() {
           <p>At Kyndryl, I work with teams to turn customer workflows into AI tools they can test and deploy. I’m working toward a Forward Deployment Engineer (FDE) role.</p>
           <div className="actions">
             <a className="action primary" href="#projects">Explore projects <ArrowDown size={17}/></a>
-            <a className="action" href="/resume.pdf" download="Oscar-Valles-Resume.pdf">Résumé <Download size={17}/></a>
           </div>
           <div className="social">
             <a href="https://github.com/ovalles2019" aria-label="GitHub">

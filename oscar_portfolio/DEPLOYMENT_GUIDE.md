@@ -84,7 +84,6 @@ This folder contains:
 - ✅ **Project Showcase** - 9 projects with thumbnails
 - ✅ **Skills Section** - Cloud, Programming, Databases, Tools
 - ✅ **Contact Information** - Email, LinkedIn, GitHub
-- ✅ **Resume Download** - With download counter
 
 ### **AI Chat Features**
 - ✅ **Floating Chat Button** - Always accessible
