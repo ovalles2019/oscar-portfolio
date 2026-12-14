@@ -7,8 +7,6 @@ const app = express();
 const port = process.env.PORT || 3001;
 
 // Initialize OpenAI
-console.log('API Key length:', process.env.OPENAI_API_KEY ? process.env.OPENAI_API_KEY.length : 'undefined');
-console.log('API Key starts with:', process.env.OPENAI_API_KEY ? process.env.OPENAI_API_KEY.substring(0, 20) + '...' : 'undefined');
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
