@@ -2,3 +2,8 @@
 .env.*
 !.env.example
 !.env.sample
+
+# Keep private résumé files out of the public portfolio.
+/motion-site/public/*[Rr]esume*.pdf
+/oscar_portfolio/assets/*[Rr]esume*.pdf
+/oscar_portfolio/assets/Oscar_Valles_AI_Engineer.docx
